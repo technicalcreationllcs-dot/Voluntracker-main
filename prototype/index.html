@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voluntracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen flex-center">
+        <div class="card">
+            <h1 class="logo">Voluntracker</h1>
+            <p class="subtitle">Automated Verification & Tracking</p>
+            <button id="google-login-btn" class="btn primary-btn google-btn">
+                <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.116-11.283-7.599l-6.582,5.064C9.554,39.63,16.275,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+                Sign in with Google (School Domain)
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard-screen" class="screen hidden">
+        <header class="navbar">
+            <h2 class="logo-small">Voluntracker</h2>
+            <div class="user-profile">
+                <span id="user-initial">S</span>
+                <button id="logout-btn" class="btn text-btn">Sign Out</button>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="hours-summary card text-center">
+                <h3>Total Approved Hours</h3>
+                <h1 id="total-hours" class="accent-text">24</h1>
+            </section>
+
+            <section class="timer-section card text-center">
+                <h2>Log Volunteer Time</h2>
+                <div class="timer-display">
+                    <span id="timer-text">00:00:00</span>
+                </div>
+                <!-- Prominent single-action button -->
+                <button id="timer-action-btn" class="btn massive-btn start-state">START</button>
+                <div id="timer-status" class="status-msg">Click start to begin session.</div>
+            </section>
+
+            <section class="submissions-section">
+                <h3>Recent Submissions</h3>
+                <div id="submissions-list" class="list-container">
+                    <!-- Dynamic Items will be rendered here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Supervisor Modal Overlay -->
+    <div id="supervisor-modal" class="modal-overlay hidden">
+        <div class="modal card">
+            <h2>Session Complete</h2>
+            <p>You logged <span id="modal-time-logged" class="font-bold text-main"></span> (<span id="modal-rounded-hours" class="accent-text font-bold"></span> hours applied).</p>
+            
+            <form id="submission-form" class="form-group" onsubmit="return false;">
+                <label for="description">Task Description</label>
+                <textarea id="description" required placeholder="What did you do today?"></textarea>
+
+                <label for="orgType">Organization Type</label>
+                <select id="orgType" required>
+                    <option value="" disabled selected>Select an option...</option>
+                    <option value="Academic">Academic Org Host (School Official)</option>
+                    <option value="Regular">Regular Host/Organization</option>
+                </select>
+
+                <!-- Conditional Fields -->
+                <div id="academic-fields" class="conditional-field hidden">
+                    <label for="district">School District</label>
+                    <input type="text" id="district" placeholder="e.g. Springfield ISD">
+                    <label for="school-contact-search">Search Contact</label>
+                    <input type="text" id="school-contact-search" placeholder="Type name/email (Prototype auto-fills)">
+                </div>
+
+                <div id="regular-fields" class="conditional-field hidden">
+                    <label for="supervisorName">Supervisor Name</label>
+                    <input type="text" id="supervisorName" placeholder="Jane Doe">
+                </div>
+
+                <label for="supervisorEmail" class="email-label">Supervisor Email</label>
+                <input type="email" id="supervisorEmail" required placeholder="supervisor@example.com">
+                <small class="helper-text">A secure verification link will be sent here.</small>
+
+                <div class="modal-actions">
+                    <button id="cancel-submission-btn" class="btn text-btn" type="button">Cancel</button>
+                    <button id="submit-hours-btn" class="btn primary-btn" type="submit">Submit for Approval</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="modal-overlay flex-center hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

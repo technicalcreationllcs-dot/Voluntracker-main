@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Voluntracker",
+    "slug": "voluntracker",
+    "version": "1.0.0",
+    "description": "Automated volunteer hour tracking and supervisor verification for students.",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0d9488"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.voluntracker.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0d9488"
+      },
+      "package": "com.voluntracker.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Voluntracker",
+      "shortName": "Voluntracker",
+      "lang": "en",
+      "themeColor": "#0d9488",
+      "backgroundColor": "#f1f5f9"
+    },
+    "platforms": ["ios", "android", "web"]
+  }
+}

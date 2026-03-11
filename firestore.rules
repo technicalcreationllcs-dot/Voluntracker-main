@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────
+// Voluntracker Firestore Security Rules
+//
+// Core principle: A user can ONLY read and write their OWN data.
+// No user can access another user's profile or submissions — ever.
+// ─────────────────────────────────────────────────────────────────
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isValidSubmission() {
+      let data = request.resource.data;
+      return data.hours is number
+          && data.hours > 0
+          && data.hours <= 24           // max 24 hrs per session (sanity check)
+          && data.description is string
+          && data.description.size() > 0
+          && data.description.size() <= 500
+          && data.supervisorName is string
+          && data.supervisorName.size() > 0
+          && data.supervisorName.size() <= 100
+          && data.supervisorEmail is string
+          && data.supervisorEmail.matches('^[^@]+@[^@]+\\.[^@]+$')  // basic email format
+          && data.status == 'pending';  // new submissions MUST start as pending
+    }
+
+    function isValidUserProfile() {
+      let data = request.resource.data;
+      return data.name is string
+          && data.name.size() > 0
+          && data.name.size() <= 100
+          && data.email is string
+          && data.goalHours is number
+          && data.goalHours >= 0
+          && data.goalHours <= 10000;
+    }
+
+    // ── User profiles ─────────────────────────────────────────────
+    // Only the owner can read/write their own profile.
+    // Status field ("approved"/"rejected") can only come from
+    // Cloud Functions (admin SDK bypasses these rules) — not clients.
+    match /users/{userId} {
+      allow read:  if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && isValidUserProfile();
+      allow update: if isSignedIn() && isOwner(userId) && isValidUserProfile()
+                    // Prevent client from elevating their own role
+                    && !('role' in request.resource.data);
+      allow delete: if false; // Accounts are deleted via Cloud Function only
+
+      // ── Submissions sub-collection ──────────────────────────────
+      // Users can create and read their own submissions.
+      // ONLY Cloud Functions (admin SDK) can update status field.
+      match /submissions/{submissionId} {
+        allow read:   if isSignedIn() && isOwner(userId);
+        allow create: if isSignedIn() && isOwner(userId) && isValidSubmission();
+
+        // Clients CANNOT change status (approved/rejected) — only Cloud Functions can
+        allow update: if isSignedIn() && isOwner(userId)
+                      && !('status' in request.resource.data.diff(resource.data).affectedKeys());
+        allow delete: if false; // Submissions are never deleted by clients
+      }
+    }
+
+    // ── Deny everything else ──────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
